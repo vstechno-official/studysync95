@@ -1,6 +1,19 @@
 // v.0.5
 console.log("StudySync'95 client v.0.5 loaded.");
 console.log("a opensource project by https://github.com/vstechno-official");
+
+function updateDateTime() {
+    const now = new Date();
+    const dateOptions = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+    const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+    const dateString = now.toLocaleDateString(undefined, dateOptions);
+    const timeString = now.toLocaleTimeString(undefined, timeOptions);
+    const dateEl = document.querySelector('.taskbar-date');
+    const timeEl = document.querySelector('.taskbar-time');
+    if (dateEl) dateEl.textContent = dateString;
+    if (timeEl) timeEl.textContent = timeString;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // Get all task completion forms
     const completeTaskForms = document.querySelectorAll('.complete-task-form');
@@ -62,4 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     });
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
 });

@@ -215,3 +215,21 @@
   .margin-bottom-md { margin-bottom: var(--spacing-md); }
   .text-bold { font-weight: bold; }
   .text-accent { color: var(--color-accent); } /* Utility for accent text */
+
+  /* --- Taskbar Styles --- */
+  header.taskbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: var(--color-text);
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom: var(--border-style);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  .taskbar-date,
+  .taskbar-time {
+    font-family: var(--font-family);
+  }
