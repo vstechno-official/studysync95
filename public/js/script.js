@@ -2,6 +2,16 @@
 console.log("StudySync'95 client v.0.5 loaded.");
 console.log("a opensource project by https://github.com/vstechno-official");
 document.addEventListener('DOMContentLoaded', () => {
+    // Category filter change handler
+    const categoryFilter = document.getElementById('category-filter');
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', (event) => {
+            const selected = event.target.value;
+            const url = selected ? `/tasks?category=${encodeURIComponent(selected)}` : '/tasks';
+            window.location.href = url;
+        });
+    }
+
     // Get all task completion forms
     const completeTaskForms = document.querySelectorAll('.complete-task-form');
 
