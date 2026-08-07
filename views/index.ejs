@@ -24,10 +24,11 @@
             <p>Tasks due within the next 7 days:</p>
             <div class="reminder-list">
                 <% if (upcomingTasks.length > 0) { %>
-                    <% upcomingTasks.forEach(task => { %>
+                        <% upcomingTasks.forEach(task => { %>
                         <div class="reminder-item">
                             <h4><%= task.name %></h4>
                             <p><strong>Subject:</strong> <%= task.subject %></p>
+                            <p><strong>Category:</strong> <%= task.category || 'Uncategorized' %></p>
                             <p><strong>Due:</strong> <%= task.deadline %></p>
                             <% if (task.description) { %>
                                 <p><%= task.description %></p>
@@ -61,12 +62,22 @@
         </div>
         <div class="window-body">
             <p>Here are all your study tasks:</p>
+            <div class="field-row" style="margin-bottom: 10px">
+                <label for="category-filter">Filter by category:</label>
+                <select id="category-filter">
+                    <option value="">All</option>
+                    <% categories.forEach(cat => { %>
+                        <option value="<%= cat %>" <%= selectedCategory === cat ? 'selected' : '' %>><%= cat %></option>
+                    <% }) %>
+                </select>
+            </div>
             <div class="task-list">
                 <% if (tasks.length > 0) { %>
                     <% tasks.forEach(task => { %>
                         <div class="task-item">
                             <h4><%= task.name %></h4>
                             <p><strong>Subject:</strong> <%= task.subject %></p>
+                            <p><strong>Category:</strong> <%= task.category || 'Uncategorized' %></p>
                             <p><strong>Deadline:</strong> <%= task.deadline %></p>
                             <% if (task.description) { %>
                                 <p><%= task.description %></p>
@@ -106,11 +117,15 @@
                     <label for="name">Task Name:</label>
                     <input id="name" type="text" name="name" required>
                 </div>
-                 <div class="field-row-stacked">
+                <div class="field-row-stacked">
                     <label for="subject">Subject:</label>
                     <input id="subject" type="text" name="subject" required>
                 </div>
-                 <div class="field-row-stacked">
+                <div class="field-row-stacked">
+                    <label for="category">Category:</label>
+                    <input id="category" type="text" name="category">
+                </div>
+                <div class="field-row-stacked">
                     <label for="deadline">Deadline:</label>
                     <!-- Use type="date" for a date picker -->
                     <input id="deadline" type="date" name="deadline" required>

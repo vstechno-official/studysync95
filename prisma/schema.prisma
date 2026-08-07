@@ -15,6 +15,7 @@ model Task {
   name        String
   description String?
   subject     String
+  category    String?
   deadline    DateTime
   completed   Boolean  @default(false)
   createdAt   DateTime @default(now())

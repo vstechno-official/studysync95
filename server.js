@@ -30,13 +30,23 @@ const formatDate = (date) => {
 
 // --- Routes ---
 
-// GET route for the home page - Displays tasks and upcoming reminders
-app.get('/', async (req, res) => {
+// Helper to fetch and render tasks with optional category filtering
+const renderTasks = async (req, res) => {
     try {
-        // Fetch all tasks (replace with user-specific tasks later)
+        const category = req.query.category || '';
+
+        // Fetch tasks, optionally filtering by category
         const allTasks = await prisma.task.findMany({
+            where: category ? { category } : {},
             orderBy: { deadline: 'asc' } // Order by deadline
         });
+
+        // Fetch distinct categories for the filter dropdown
+        const categoriesData = await prisma.task.findMany({
+            distinct: ['category'],
+            select: { category: true }
+        });
+        const categories = categoriesData.map(c => c.category).filter(Boolean);
 
         // --- In-App Notifications Logic ---
         // Find tasks due within the next 7 days
@@ -45,7 +55,6 @@ app.get('/', async (req, res) => {
         sevenDaysLater.setDate(now.getDate() + 7);
         // Set time to end of day for comparison
         sevenDaysLater.setHours(23, 59, 59, 999);
-
 
         const upcomingTasks = allTasks.filter(task => {
             const deadline = new Date(task.deadline);
@@ -62,18 +71,24 @@ app.get('/', async (req, res) => {
             upcomingTasks: upcomingTasks.map(task => ({ // Format upcoming tasks
                  ...task,
                 deadline: formatDate(task.deadline)
-            }))
+            })),
+            categories,
+            selectedCategory: category
         });
     } catch (error) {
         console.error("Error fetching tasks:", error);
         res.status(500).send("Error loading tasks.");
     }
-});
+};
+
+// GET routes for home and tasks list - Displays tasks and upcoming reminders
+app.get('/', renderTasks);
+app.get('/tasks', renderTasks);
 
 // POST route to add a new task
 app.post('/tasks', async (req, res) => {
     try {
-        const { name, description, subject, deadline } = req.body;
+        const { name, description, subject, deadline, category } = req.body;
 
         // Basic validation
         if (!name || !subject || !deadline) {
@@ -86,6 +101,7 @@ app.post('/tasks', async (req, res) => {
                 name: name,
                 description: description || '',
                 subject: subject,
+                category: category || null,
                 deadline: new Date(deadline), // Convert deadline string to Date object
                 completed: false
                 // Add userId here later
@@ -93,7 +109,7 @@ app.post('/tasks', async (req, res) => {
         });
 
         console.log('Task added:', newTask);
-        res.redirect('/'); // Redirect back to home
+        res.redirect('/tasks'); // Redirect back to home
     } catch (error) {
         console.error("Error adding task:", error);
         res.status(500).send("Error adding task.");
